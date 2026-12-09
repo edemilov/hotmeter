@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+  <kcfgfile name=""/>
+
+  <group name="General">
+    <!-- Which value to show. Any ksystemstats sensor id works (see: ksystemstats / plasma-systemmonitor). -->
+    <entry name="sensorId" type="String">
+      <default>cpu/all/usage</default>
+    </entry>
+    <!-- Full name shown in the tooltip -->
+    <entry name="label" type="String">
+      <default>CPU</default>
+    </entry>
+    <!-- Text after the number inside the ring, e.g. "%" or "°" -->
+    <entry name="suffix" type="String">
+      <default>%</default>
+    </entry>
+    <!-- Unit shown in the tooltip, e.g. "%" or " °C" -->
+    <entry name="tooltipUnit" type="String">
+      <default>%</default>
+    </entry>
+    <!-- Base colour of the ring, "r,g,b" -->
+    <entry name="baseColor" type="String">
+      <default>120,190,140</default>
+    </entry>
+    <entry name="glowAt" type="Int">
+      <default>70</default>
+    </entry>
+    <entry name="fireAt" type="Int">
+      <default>90</default>
+    </entry>
+    <entry name="hysteresis" type="Int">
+      <default>3</default>
+    </entry>
+    <!-- Value that is 100 % of the ring (100 for percent and for degrees C) -->
+    <entry name="maxValue" type="Int">
+      <default>100</default>
+    </entry>
+    <!-- Look: ring, vu, matrix, equalizer (files in contents/ui/faces/) -->
+    <entry name="face" type="String">
+      <default>ring</default>
+    </entry>
+    <!-- Show the number next to the bar/dot/equalizer faces (the ring always has it inside) -->
+    <entry name="showNumber" type="Bool">
+      <default>true</default>
+    </entry>
+    <!-- Development only: bump to make plasmashell load fresh QML files without a restart -->
+    <entry name="devReload" type="Int">
+      <default>0</default>
+    </entry>
+    <!-- Testing only: show demoValue instead of the sensor -->
+    <entry name="demoEnabled" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="demoValue" type="Int">
+      <default>95</default>
+    </entry>
+  </group>
+</kcfg>

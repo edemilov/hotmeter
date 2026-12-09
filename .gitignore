@@ -1,0 +1,26 @@
+# editor / OS leftovers
+*~
+*.swp
+*.swo
+.*.kate-swp
+.directory
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# QML / Qt caches
+*.qmlc
+*.jsc
+.qmlcache/
+
+# local backups and scratch
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.tmp
+/tmp/
+
+# private originals of screenshots (never published)
+screenshots/_original-private/

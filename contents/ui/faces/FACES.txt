@@ -1,0 +1,33 @@
+Hot Meter faces
+===============
+
+A face is one QML file in this folder, named <Name>Face.qml, registered in
+Meter.qml (property faceFiles) and in the Face combo of config/ConfigGeneral.qml.
+
+The host (Meter.qml) sets `host` on the face and does the shared work:
+state easing, pulse timer, glow halo, flames, 1/s history, number column.
+
+Every face must declare:
+
+  property var host                 set by the host
+  readonly property real aspect     face width / panel thickness
+  readonly property bool ownHalo    true = face draws its own glow (ring);
+                                    false = host adds a MultiEffect halo while glowing
+  readonly property bool drawsNumber true = face shows the number itself (ring);
+                                    false = host shows it in a column on the right
+  readonly property bool wantsHistory true = host samples host.history (1/s, 30 values)
+  readonly property rect fireRect   where flames start (face coordinates)
+  readonly property bool fireOutline true = flames lick off an ellipse outline
+  readonly property real flameRate  0 = no flame tongues, 1 = normal
+  readonly property real emberRate  0 = no sparks, 1 = normal
+
+Useful host properties for drawing:
+  value (0..100), level (0 calm, 1 glow, 2 fire), stateEase (0..2 eased),
+  heatEase (0..1 inside the glow band), pulse (0.55..1, only moves in glow/fire),
+  accent (base colour -> amber -> red), haloColor, glowStrength, baseColor,
+  amber, fireRed, glowAt, fireAt, history (array), historySize, shown, text,
+  overlay (an item above the flames, for a number drawn by the face).
+
+Cost rule: nothing may animate in calm. Use host.pulse (already throttled) or
+your own Timer gated on host.level and host.shown; avoid QML Animations that
+loop, they re-render the whole panel at the monitor refresh rate.

@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Emil Emilov"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Meter widget for one sensor (CPU, GPU, memory, temperature) with switchable faces (ring, VU bar, matrix dots, equalizer) that glows from 70 and burns from 90",
+        "Icon": "utilities-system-monitor",
+        "Id": "org.edemilov.hotmeter",
+        "License": "GPL-2.0-or-later",
+        "Name": "Hot Meter",
+        "Version": "1.0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
