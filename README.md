@@ -180,11 +180,6 @@ kstart plasmashell
 Without a restart: `tools/rollback-panel.js` (run like `apply-panel.js`) removes the meters
 from that panel and adds the four stock pie charts back after the pager.
 
-## Authorship
-
-Written by Emil Emilov, with AI coding assistants doing a large part of the code under his
-direction and review.
-
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE) for the full GNU General Public License version 2;
