@@ -39,16 +39,17 @@ PlasmoidItem {
     property int level: 0
 
     function updateLevel() {
-        const v = value, g = cfg.glowAt, f = cfg.fireAt, h = Math.max(0, cfg.hysteresis)
+        const v = value, g = cfg.glowAt, f = Math.max(g, cfg.fireAt), h = Math.max(0, cfg.hysteresis)
+        const gExit = Math.max(0, g - h), fExit = Math.max(0, f - h)
         let l = level
         if (l === 0) {
             if (v >= f) l = 2
             else if (v >= g) l = 1
         } else if (l === 1) {
             if (v >= f) l = 2
-            else if (v < g - h) l = 0
+            else if (v < gExit || (gExit === 0 && v <= 0)) l = 0
         } else {
-            if (v < f - h) l = (v < g - h) ? 0 : 1
+            if (v < fExit || (fExit === 0 && v <= 0)) l = (v < gExit || (gExit === 0 && v <= 0)) ? 0 : 1
         }
         level = l
     }
@@ -115,6 +116,7 @@ PlasmoidItem {
             item.suffix = Qt.binding(() => root.cfg.suffix)
             item.glowAt = Qt.binding(() => root.cfg.glowAt)
             item.fireAt = Qt.binding(() => root.cfg.fireAt)
+            item.useFireFlames = Qt.binding(() => Boolean(root.cfg.useFireFlames))
             item.reloadToken = Qt.binding(() => root.reloadToken)
         }
     }

@@ -33,6 +33,7 @@ Item {
     property string suffix: "%"
     property int glowAt: 70
     property int fireAt: 90
+    property bool useFireFlames: false
     property string reloadToken: ""
 
     readonly property var faceFiles: ({ ring: "RingFace.qml", vu: "VuFace.qml", matrix: "MatrixFace.qml", equalizer: "EqualizerFace.qml" })
@@ -42,17 +43,20 @@ Item {
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property real thick: vertical ? width : height          // panel thickness
     readonly property real gap: Math.round(thick * 0.10)
-    readonly property real faceW: face ? Math.round(thick * face.aspect) : thick
+    readonly property real faceW: vertical ? thick : (face ? Math.round(thick * face.aspect) : thick)
+    readonly property real faceH: vertical ? (face && face.aspect > 0 ? Math.round(thick / face.aspect) : thick) : thick
     readonly property bool numberColumn: face !== null && !face.drawsNumber && showNumber
-    readonly property real numberW: numberColumn ? Math.ceil(numMetrics.advanceWidth) + gap : 0
+    readonly property real numberW: (!vertical && numberColumn) ? Math.ceil(numMetrics.advanceWidth) + gap : 0
+    readonly property real numberH: (vertical && numberColumn) ? Math.ceil(numMetrics.height) + gap : 0
     readonly property real totalW: faceW + numberW + gap
+    readonly property real totalH: faceH + numberH + gap
 
     Layout.minimumWidth: vertical ? Kirigami.Units.iconSizes.small : totalW
     Layout.preferredWidth: vertical ? -1 : totalW
     Layout.maximumWidth: vertical ? Infinity : totalW
-    Layout.minimumHeight: vertical ? totalW : Kirigami.Units.iconSizes.small
-    Layout.preferredHeight: vertical ? totalW : -1
-    Layout.maximumHeight: vertical ? totalW : Infinity
+    Layout.minimumHeight: vertical ? totalH : Kirigami.Units.iconSizes.small
+    Layout.preferredHeight: vertical ? totalH : -1
+    Layout.maximumHeight: vertical ? totalH : Infinity
 
     // ---- visibility / cost gates ---------------------------------------------------
     readonly property bool shown: visible && Window.window !== null && Window.window.visible
@@ -60,7 +64,7 @@ Item {
 
     // ---- colours -----------------------------------------------------------------
     readonly property color amber: "#ffb030"
-    readonly property color fireRed: "#ff4a18"
+    readonly property color fireRed: "#ff2a1a"
     function mix(a, b, t) {
         return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t)
     }
@@ -87,8 +91,8 @@ Item {
     Timer {
         running: meter.animate
         repeat: true
-        interval: meter.level === 2 ? 40 : 83
-        readonly property real period: meter.level === 2 ? 700 : 2600
+        interval: meter.level === 2 ? 50 : 83
+        readonly property real period: meter.level === 2 ? 950 : 2600
         onTriggered: {
             meter.phase = (meter.phase + interval / period) % 1
             meter.pulse = 0.775 + 0.225 * Math.cos(meter.phase * 2 * Math.PI)
@@ -118,9 +122,10 @@ Item {
     property Item face: faceLoader.item
     Loader {
         id: faceLoader
-        x: meter.gap / 2
+        x: meter.vertical ? (meter.width - meter.faceW) / 2 : meter.gap / 2
+        y: meter.vertical ? meter.gap / 2 : 0
         width: meter.faceW
-        height: meter.thick
+        height: meter.faceH
         source: Qt.resolvedUrl("faces/" + meter.faceFile) + meter.reloadToken
         onLoaded: item.host = meter
 
@@ -137,20 +142,28 @@ Item {
         }
     }
 
-    // ---- flames (only while burning and visible) -----------------------------------------
+    // ---- alert effect (only while >= fireAt and visible) ---------------------------------
+    // Lightweight RedPulse.qml by default (0 particles, 0 165 Hz redraws);
+    // Fire.qml particles only when opted in via useFireFlames.
     Loader {
         id: fireLoader
         x: faceLoader.x
+        y: faceLoader.y
         width: faceLoader.width
-        height: meter.thick
-        active: meter.level === 2 && meter.shown && meter.face !== null && (meter.face.flameRate > 0 || meter.face.emberRate > 0)
-        source: Qt.resolvedUrl("Fire.qml") + meter.reloadToken
+        height: faceLoader.height
+        active: meter.level === 2 && meter.shown && meter.face !== null && (!meter.useFireFlames || meter.face.flameRate > 0 || meter.face.emberRate > 0)
+        source: Qt.resolvedUrl(meter.useFireFlames ? "Fire.qml" : "RedPulse.qml") + meter.reloadToken
         opacity: Math.max(0, meter.stateEase - 1)
         onLoaded: {
             item.emitRect = Qt.binding(() => meter.face ? meter.face.fireRect : Qt.rect(0, 0, 0, 0))
             item.outline = Qt.binding(() => meter.face ? meter.face.fireOutline : false)
-            item.flameRate = Qt.binding(() => meter.face ? meter.face.flameRate : 1)
-            item.emberRate = Qt.binding(() => meter.face ? meter.face.emberRate : 1)
+            if (meter.useFireFlames) {
+                item.flameRate = Qt.binding(() => meter.face ? meter.face.flameRate : 1)
+                item.emberRate = Qt.binding(() => meter.face ? meter.face.emberRate : 1)
+            } else {
+                item.phase = Qt.binding(() => meter.phase)
+                item.pulse = Qt.binding(() => meter.pulse)
+            }
         }
     }
 
@@ -159,8 +172,9 @@ Item {
     Item {
         id: overlayItem
         x: faceLoader.x
+        y: faceLoader.y
         width: faceLoader.width
-        height: meter.thick
+        height: faceLoader.height
     }
 
     // ---- number column ------------------------------------------------------------------
@@ -170,15 +184,16 @@ Item {
         font.family: Kirigami.Theme.defaultFont.family
         font.pixelSize: numberText.font.pixelSize
         font.bold: true
-        text: "100%"   // same width for every suffix, so left/right groups match
+        text: String(meter.text).length > ("100" + meter.suffix).length ? meter.text : ("100" + meter.suffix)
     }
     Text {
         id: numberText
         visible: meter.numberColumn
-        x: faceLoader.x + faceLoader.width + meter.gap
-        width: Math.max(0, meter.numberW - meter.gap)
-        height: meter.thick
-        horizontalAlignment: Text.AlignLeft
+        x: meter.vertical ? 0 : (faceLoader.x + faceLoader.width + meter.gap)
+        y: meter.vertical ? (faceLoader.y + faceLoader.height + meter.gap) : 0
+        width: meter.vertical ? meter.width : Math.max(0, meter.numberW - meter.gap)
+        height: meter.vertical ? Math.max(0, meter.numberH - meter.gap) : meter.thick
+        horizontalAlignment: meter.vertical ? Text.AlignHCenter : Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         text: meter.text
         color: meter.level === 2 ? "white" : (meter.level === 1 ? meter.mix(Kirigami.Theme.textColor, meter.amber, 0.55) : Kirigami.Theme.textColor)

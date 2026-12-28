@@ -18,6 +18,7 @@ KCM.SimpleKCM {
     property string cfg_baseColor
     property alias cfg_glowAt: glowSpin.value
     property alias cfg_fireAt: fireSpin.value
+    property alias cfg_useFireFlames: fireFlamesCheck.checked
     property alias cfg_hysteresis: hystSpin.value
     property alias cfg_maxValue: maxSpin.value
     property string cfg_face
@@ -34,6 +35,7 @@ KCM.SimpleKCM {
     property string cfg_baseColorDefault
     property int cfg_glowAtDefault
     property int cfg_fireAtDefault
+    property bool cfg_useFireFlamesDefault
     property int cfg_hysteresisDefault
     property int cfg_maxValueDefault
     property string cfg_faceDefault
@@ -128,8 +130,13 @@ KCM.SimpleKCM {
         }
         QQC2.SpinBox {
             id: fireSpin
-            Kirigami.FormData.label: i18n("Fire from:")
+            Kirigami.FormData.label: i18n("Alert / fire from:")
             from: 1; to: 100
+        }
+        QQC2.CheckBox {
+            id: fireFlamesCheck
+            Kirigami.FormData.label: i18n("Alert style:")
+            text: i18n("Use flame particles instead of red pulse (higher GPU/RAM)")
         }
         QQC2.SpinBox {
             id: hystSpin
